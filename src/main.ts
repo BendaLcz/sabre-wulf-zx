@@ -188,6 +188,32 @@ if (typeof ResizeObserver !== "undefined") {
   new ResizeObserver(() => syncViewportMetrics()).observe(monitorFrame);
 }
 
+// TEMPORARY diagnostics: shows live viewport numbers on screen. Remove after investigation.
+if (true) {
+  const dbg = document.createElement("pre");
+  dbg.style.cssText =
+    "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9999;margin:0;" +
+    "padding:6px;background:rgba(0,0,0,.75);color:#0f0;font:12px/1.3 monospace;" +
+    "pointer-events:none;white-space:pre";
+  document.body.appendChild(dbg);
+  const showDebug = (): void => {
+    const cs = window.getComputedStyle(safeAreaProbe);
+    const vv = window.visualViewport;
+    const r = monitorFrame.getBoundingClientRect();
+    dbg.textContent =
+      `inner ${window.innerWidth}x${window.innerHeight}\n` +
+      `client ${document.documentElement.clientWidth}x${document.documentElement.clientHeight}\n` +
+      `screen ${window.screen.width}x${window.screen.height}\n` +
+      `avail ${window.screen.availWidth}x${window.screen.availHeight}\n` +
+      `visual ${vv ? `${vv.width}x${vv.height} @${vv.offsetLeft},${vv.offsetTop}` : "n/a"}\n` +
+      `inset t${cs.paddingTop} r${cs.paddingRight} b${cs.paddingBottom} l${cs.paddingLeft}\n` +
+      `frame ${r.left.toFixed(0)},${r.top.toFixed(0)} ${r.width.toFixed(0)}x${r.height.toFixed(0)}\n` +
+      `fsEl ${document.fullscreenElement ? "yes" : "no"} fs-pad-l ${lastFsPadL}\n` +
+      `mode fs:${window.matchMedia("(display-mode: fullscreen)").matches} sa:${window.matchMedia("(display-mode: standalone)").matches}`;
+  };
+  window.setInterval(showDebug, 200);
+}
+
 // Fullscreen is unavailable on some browsers (e.g. iPhone Safari) and unnecessary when
 // launched as an installed standalone/fullscreen PWA. Note that `(display-mode: fullscreen)`
 // also matches inside a normal browser tab while `requestFullscreen()` is active, so check
@@ -238,7 +264,10 @@ function syncFullscreenButtonVisibility(): void {
   game.refreshMenuIfActive();
 }
 syncFullscreenButtonVisibility();
-standaloneModeQuery.addEventListener?.("change", syncFullscreenButtonVisibility);
+standaloneModeQuery.addEventListener?.(
+  "change",
+  syncFullscreenButtonVisibility,
+);
 if (isInstalledStandaloneApp()) {
   void tryLockLandscape();
 }
@@ -672,10 +701,7 @@ function stopInitialStepperRepeat(): void {
   btnInitNext.classList.remove("pressed");
 }
 
-function bindInitialStepperButton(
-  btn: HTMLButtonElement,
-  delta: -1 | 1,
-): void {
+function bindInitialStepperButton(btn: HTMLButtonElement, delta: -1 | 1): void {
   btn.addEventListener("pointerdown", (e) => {
     e.preventDefault();
     game.beeper.unlock();
@@ -692,7 +718,11 @@ function bindInitialStepperButton(
       }, 95);
     }, 280);
   });
-  for (const evName of ["pointerup", "pointercancel", "pointerleave"] as const) {
+  for (const evName of [
+    "pointerup",
+    "pointercancel",
+    "pointerleave",
+  ] as const) {
     btn.addEventListener(evName, (e) => {
       e.preventDefault();
       stopInitialStepperRepeat();
@@ -733,9 +763,7 @@ let wasInputPausedBeforeOptions = false;
 function isPausablePhase(): boolean {
   const phase = game.getPhase();
   return (
-    phase === "STARTUP_TUNE" ||
-    phase === "PLAYING" ||
-    phase === "SHOW_AMULET"
+    phase === "STARTUP_TUNE" || phase === "PLAYING" || phase === "SHOW_AMULET"
   );
 }
 
