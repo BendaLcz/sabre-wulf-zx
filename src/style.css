@@ -788,10 +788,7 @@ body.options-open .touch-controls {
   :root {
     --safe-l: max(env(safe-area-inset-left, 0px), var(--fs-pad-l, 0px));
     --safe-r: max(env(safe-area-inset-right, 0px), var(--fs-pad-r, 0px));
-    /* Top inset is deliberately ignored: in fullscreen Chrome reports the status bar as a top
-       safe-area inset while it is shown, which would resize the game. The game is landscape-only,
-       so no top cutout needs to be avoided. */
-    --safe-t: 0px;
+    --safe-t: env(safe-area-inset-top, 0px);
     --safe-b: env(safe-area-inset-bottom, 0px);
   }
 
@@ -844,8 +841,14 @@ body.options-open .touch-controls {
   }
 
   .monitor-frame {
-    --frame-w-eff: var(--frame-w, calc(100vw - var(--safe-l) - var(--safe-r)));
-    --frame-h-eff: var(--frame-h, calc(100dvh - var(--safe-t) - var(--safe-b)));
+    --frame-w-eff: var(
+      --frame-w,
+      calc(100vw - var(--safe-l) - var(--safe-r))
+    );
+    --frame-h-eff: var(
+      --frame-h,
+      calc(100dvh - var(--safe-t) - var(--safe-b))
+    );
     --s: min(calc(var(--frame-w-eff) / 256), calc(var(--frame-h-eff) / 192));
     position: fixed;
     top: var(--safe-t);
